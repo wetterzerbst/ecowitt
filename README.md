@@ -33,6 +33,7 @@ Die Weiterleitung kann für jeden Dienst einzeln in der Konfiguration ein- oder 
 * Windy
 * PWSWeather
 * SkyVex
+* WeatherCloud
 
 **Entwickelt von:** [wetter-zerbst.org](https://wetter-zerbst.org) | info@wetter-zerbst.org  
 **Repository & Code:** [GitHub - wetterzerbst/ecowitt](https://github.com/wetterzerbst/ecowitt)
@@ -66,6 +67,7 @@ Forwarding can be individually enabled or disabled per service in the script con
 * Windy
 * PWSWeather
 * SkyVex
+* WaetherCloud
 
 **Developed by:** [wetter-zerbst.org](https://wetter-zerbst.org) | info@wetter-zerbst.org  
 **Repository & Code:** [GitHub - wetterzerbst/ecowitt](https://github.com/wetterzerbst/ecowitt)
@@ -99,6 +101,7 @@ Le transfert peut être activé ou désactivé individuellement pour chaque serv
 * Windy
 * PWSWeather
 * SkyVex
+* WeatherCloud
 
 **Développé par:** [wetter-zerbst.org](https://wetter-zerbst.org) | info@wetter-zerbst.org  
 **Dépôt et Code:** [GitHub - wetterzerbst/ecowitt](https://github.com/wetterzerbst/ecowitt)
@@ -132,6 +135,7 @@ Le transfert peut être activé ou désactivé individuellement pour chaque serv
 * Windy
 * PWSWeather
 * SkyVex
+* WeatherCloud
 
 **开发者:** [wetter-zerbst.org](https://wetter-zerbst.org) | info@wetter-zerbst.org  
 **代码仓库:** [GitHub - wetterzerbst/ecowitt](https://github.com/wetterzerbst/ecowitt)
@@ -165,6 +169,7 @@ Le transfert peut être activé ou désactivé individuellement pour chaque serv
 * Windy
 * PWSWeather
 * SkyVex
+* WeatherCloud
 
 **Разработчик:** [wetter-zerbst.org](https://wetter-zerbst.org) | info@wetter-zerbst.org  
 **Репозиторий и код:** [GitHub - wetterzerbst/ecowitt](https://github.com/wetterzerbst/ecowitt)
