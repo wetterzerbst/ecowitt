@@ -34,6 +34,7 @@ Die Weiterleitung kann für jeden Dienst einzeln in der Konfiguration ein- oder 
 * PWSWeather
 * SkyVex
 * WeatherCloud
+* ZEWN ( https://zewn.web.wetter-zerbst.org/anmelden.html )
 
 **Entwickelt von:** [wetter-zerbst.org](https://wetter-zerbst.org) | info@wetter-zerbst.org  
 **Repository & Code:** [GitHub - wetterzerbst/ecowitt](https://github.com/wetterzerbst/ecowitt)
@@ -68,6 +69,7 @@ Forwarding can be individually enabled or disabled per service in the script con
 * PWSWeather
 * SkyVex
 * WaetherCloud
+* ZEWN ( https://zewn.web.wetter-zerbst.org/anmelden.html )
 
 **Developed by:** [wetter-zerbst.org](https://wetter-zerbst.org) | info@wetter-zerbst.org  
 **Repository & Code:** [GitHub - wetterzerbst/ecowitt](https://github.com/wetterzerbst/ecowitt)
@@ -102,6 +104,7 @@ Le transfert peut être activé ou désactivé individuellement pour chaque serv
 * PWSWeather
 * SkyVex
 * WeatherCloud
+* ZEWN ( https://zewn.web.wetter-zerbst.org/anmelden.html )
 
 **Développé par:** [wetter-zerbst.org](https://wetter-zerbst.org) | info@wetter-zerbst.org  
 **Dépôt et Code:** [GitHub - wetterzerbst/ecowitt](https://github.com/wetterzerbst/ecowitt)
@@ -136,6 +139,7 @@ Le transfert peut être activé ou désactivé individuellement pour chaque serv
 * PWSWeather
 * SkyVex
 * WeatherCloud
+* ZEWN ( https://zewn.web.wetter-zerbst.org/anmelden.html )
 
 **开发者:** [wetter-zerbst.org](https://wetter-zerbst.org) | info@wetter-zerbst.org  
 **代码仓库:** [GitHub - wetterzerbst/ecowitt](https://github.com/wetterzerbst/ecowitt)
@@ -170,6 +174,7 @@ Le transfert peut être activé ou désactivé individuellement pour chaque serv
 * PWSWeather
 * SkyVex
 * WeatherCloud
+* ZEWN ( https://zewn.web.wetter-zerbst.org/anmelden.html )
 
 **Разработчик:** [wetter-zerbst.org](https://wetter-zerbst.org) | info@wetter-zerbst.org  
 **Репозиторий и код:** [GitHub - wetterzerbst/ecowitt](https://github.com/wetterzerbst/ecowitt)
