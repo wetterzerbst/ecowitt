@@ -1,6 +1,6 @@
 <?php
 date_default_timezone_set('Europe/Berlin');
-// Empfangs- und Verteilerscript Version 4.2
+// Empfangs- und Verteilerscript Version 4.3
 // Wetternetzerk Zerbst (ZEWN)
 // wetter-zerbst.org | info@wetter-zerbst.org
 // ==========================================
@@ -39,13 +39,13 @@ function calculateET_Advanced($tempC, $solarradiation, $vpd, $windspeed) {
 // Konfiguration der Weiterleitungsserver (Offsets hier entfernt, da global geregelt!)
 $forward_servers = [
     [
-            "active"       => true,
-            "type"         => "wunderground",
-            "url"          => "https://api.skyvex.org/weatherstation/updateweatherstation.php",
-            "name"         => "Skyvex (Station)",
-            "wu_id"        => "dh4Hg8",
-            "wu_key"       => "frJLf56",
-            "min_interval" => 60
+        "active"       => true,
+        "type"         => "wunderground",
+        "url"          => "https://api.skyvex.org/weatherstation/updateweatherstation.php",
+        "name"         => "Skyvex (Station)",
+        "wu_id"        => "dh4Hg8",
+        "wu_key"       => "frJLf56",
+        "min_interval" => 60
     ],
     [
         "active"       => true, // true = aktiviert | false = deaktiviert
@@ -91,18 +91,18 @@ $forward_servers = [
         "type"         => "meteo_be",
         "url"          => "https://wow.meteo.be/api/v2/send/wow",
         "name"         => "Meteo_Belgium",
-        "mo_id"          => "XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX", // Bitte ID eintragen
-        "mo_pin"         => "XXXXXX", // Bitte PIN eintragen
-        "min_interval"   => 300 // Intervall laut API-Vorgabe
+        "mo_id"        => "XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX", // Bitte ID eintragen
+        "mo_pin"       => "XXXXXX", // Bitte PIN eintragen
+        "min_interval" => 300 // Intervall laut API-Vorgabe
     ],
     [
         "active"       => true, // true = aktiviert | false = deaktiviert
         "type"         => "metoffice",
-        "url"            => "http://wow.metoffice.gov.uk/automaticreading",
-        "name"           => "MetOffice UK",
-        "mo_id"          => "XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX", // Bitte ID eintragen
-        "mo_pin"         => "XXXXXX", // Bitte PIN eintragen
-        "min_interval"   => 300 // Intervall laut API-Vorgabe
+        "url"          => "http://wow.metoffice.gov.uk/automaticreading",
+        "name"         => "MetOffice UK",
+        "mo_id"        => "XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX", // Bitte ID eintragen
+        "mo_pin"       => "XXXXXX", // Bitte PIN eintragen
+        "min_interval" => 300 // Intervall laut API-Vorgabe
     ],
     [
         "active"       => true, // true = aktiviert | false = deaktiviert
@@ -121,6 +121,15 @@ $forward_servers = [
         "station_id"   => "XXXXXXXX", // Bitte Stations-Kennung eintragen
         "password"     => "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX", // Bitte Passwort eintragen
         "min_interval" => 300 // Intervall laut API-Vorgabe
+    ],
+    [
+        "active"       => false, // Auf true setzen, sobald WID und KEY eingetragen sind
+        "type"         => "weathercloud",
+        "url"          => "http://api.weathercloud.net/v01/set",
+        "name"         => "Weathercloud",
+        "wc_wid"       => "DEINE_WEATHERCLOUD_ID", // Bitte Weathercloud ID (wid) eintragen
+        "wc_key"       => "DEIN_WEATHERCLOUD_KEY", // Bitte Weathercloud Key (key) eintragen
+        "min_interval" => 600 // Intervall laut API-Vorgabe (10 Minuten im Basic-Tarif)
     ]
 ];
 
@@ -354,7 +363,7 @@ if (isset($_POST["PASSKEY"]) && $_POST["PASSKEY"] == $md5hash) {
             curl_setopt($ch, CURLOPT_USERAGENT, 'Mozilla/5.0 PHP-WeatherStation');
         }
 
-       elseif ($server['type'] === 'windy') {
+        elseif ($server['type'] === 'windy') {
             $dewC = null;
             if (isset($_POST['tempf']) && isset($_POST['humidity']) && (float)$_POST['humidity'] > 0) {
                 $tempC = ((float)$_POST['tempf'] - 32) * 5 / 9;
@@ -423,6 +432,76 @@ if (isset($_POST["PASSKEY"]) && $_POST["PASSKEY"] == $md5hash) {
 
             $pwsParams = array_filter($pwsParams, function($value) { return $value !== null; });
             curl_setopt($ch, CURLOPT_URL, $server['url'] . "?" . http_build_query($pwsParams));
+        }
+
+        elseif ($server['type'] === 'weathercloud') {
+            $wcParams = [
+                'wid' => $server['wc_wid'],
+                'key' => $server['wc_key']
+            ];
+
+            $tempC = null;
+            if (isset($_POST['tempf']) && $_POST['tempf'] !== '') {
+                $tempC = ((float)$_POST['tempf'] - 32) * 5 / 9;
+                $wcParams['temp'] = (int)round($tempC * 10);
+            }
+
+            $hum = null;
+            if (isset($_POST['humidity']) && $_POST['humidity'] !== '') {
+                $hum = (float)$_POST['humidity'];
+                $wcParams['hum'] = (int)round($hum);
+            }
+
+            if ($tempC !== null && $hum !== null && $hum > 0) {
+                $rhClamped = max(1.0, min(100.0, $hum));
+                $a = 17.625; $b = 243.04;
+                $alpha = (($a * $tempC) / ($b + $tempC)) + log($rhClamped / 100.0);
+                $dewC = ($b * $alpha) / ($a - $alpha);
+                $wcParams['dew'] = (int)round($dewC * 10);
+            }
+
+            if (isset($_POST['baromrelin']) && $_POST['baromrelin'] !== '') {
+                $pressHpa = (float)$_POST['baromrelin'] * 33.8639;
+                $wcParams['bar'] = (int)round($pressHpa * 10);
+            }
+
+            if (isset($_POST['windspeedmph']) && $_POST['windspeedmph'] !== '') {
+                $wspdMs = (float)$_POST['windspeedmph'] * 0.44704;
+                $wcParams['wspd'] = (int)round($wspdMs * 10);
+                $wcParams['wspdavg'] = (int)round($wspdMs * 10);
+            }
+
+            if (isset($_POST['windgustmph']) && $_POST['windgustmph'] !== '') {
+                $wgustMs = (float)$_POST['windgustmph'] * 0.44704;
+                $wcParams['wspdhi'] = (int)round($wgustMs * 10);
+            }
+
+            if (isset($_POST['winddir']) && $_POST['winddir'] !== '') {
+                $wdir = (int)round((float)$_POST['winddir']);
+                $wcParams['wdir'] = $wdir;
+                $wcParams['wdiravg'] = $wdir;
+            }
+
+            if (isset($_POST['rainratein']) && $_POST['rainratein'] !== '') {
+                $rainRateMm = (float)$_POST['rainratein'] * 25.4;
+                $wcParams['rainrate'] = (int)round($rainRateMm * 10);
+            }
+
+            if (isset($_POST['dailyrainin']) && $_POST['dailyrainin'] !== '') {
+                $rainDayMm = (float)$_POST['dailyrainin'] * 25.4;
+                $wcParams['rain'] = (int)round($rainDayMm * 10);
+            }
+
+            if (isset($_POST['solarradiation']) && $_POST['solarradiation'] !== '') {
+                $wcParams['solarrad'] = (int)round((float)$_POST['solarradiation'] * 10);
+            }
+
+            if (isset($_POST['uv']) && $_POST['uv'] !== '') {
+                $wcParams['uvi'] = (int)round((float)$_POST['uv'] * 10);
+            }
+
+            curl_setopt($ch, CURLOPT_URL, $server['url'] . "?" . http_build_query($wcParams));
+            curl_setopt($ch, CURLOPT_HTTPGET, true);
         }
 
         // --- AUSFÜHRUNG MIT DEBUGGING ---
