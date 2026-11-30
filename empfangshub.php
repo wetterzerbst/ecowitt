@@ -1,7 +1,7 @@
 <?php
 date_default_timezone_set('Europe/Berlin');
 // Empfangs- und Verteilerscript Version 4.3
-// Wetternetzerk Zerbst (ZEWN)
+// Wetternetzwerk Zerbst (ZEWN)
 // wetter-zerbst.org | info@wetter-zerbst.org
 // ==========================================
 // 1. ZENTRALE KONFIGURATION
