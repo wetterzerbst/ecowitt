@@ -1,7 +1,7 @@
 <?php
 date_default_timezone_set('Europe/Berlin');
-// Empfangs- und Verteilerscript Version 4.3
-// Wetternetzwerk Zerbst (ZEWN)
+// Empfangs- und Verteilerscript Version 4.4
+// Wetternetzerk Zerbst (ZEWN)
 // wetter-zerbst.org | info@wetter-zerbst.org
 // ==========================================
 // 1. ZENTRALE KONFIGURATION
@@ -130,6 +130,15 @@ $forward_servers = [
         "wc_wid"       => "DEINE_WEATHERCLOUD_ID", // Bitte Weathercloud ID (wid) eintragen
         "wc_key"       => "DEIN_WEATHERCLOUD_KEY", // Bitte Weathercloud Key (key) eintragen
         "min_interval" => 600 // Intervall laut API-Vorgabe (10 Minuten im Basic-Tarif)
+    ],
+    [
+        "active"       => false, // Auf true setzen, sobald ZEWN-Kennung und MAC eingetragen sind
+        "type"         => "zewn",
+        "base_url"     => "https://zewn.web.wetter-zerbst.org/data",
+        "name"         => "ZEWN Zielstation",
+        "zewn_id"      => "ZEWNxxx", // Kennung bestimmt den Ordner (zewnxxx/post.php)
+        "station_mac"  => "", // Schreibschutz-MAC der Zielstation; leer = nutzt $mac oben
+        "min_interval" => 60 // Optionales Mindestintervall in Sekunden
     ]
 ];
 
@@ -502,6 +511,35 @@ if (isset($_POST["PASSKEY"]) && $_POST["PASSKEY"] == $md5hash) {
 
             curl_setopt($ch, CURLOPT_URL, $server['url'] . "?" . http_build_query($wcParams));
             curl_setopt($ch, CURLOPT_HTTPGET, true);
+        }
+
+        elseif ($server['type'] === 'zewn') {
+            $zewnSlug = preg_replace('/[^a-z0-9_-]/', '', strtolower(trim((string)($server['zewn_id'] ?? ''))));
+            if ($zewnSlug === '') {
+                curl_close($ch);
+                write_log("FEHLER [" . $server['name'] . "]: Ungueltige oder leere zewn_id.");
+                continue;
+            }
+
+            $baseUrl = rtrim((string)($server['base_url'] ?? 'https://zewn.web.wetter-zerbst.org/data'), '/');
+            $zewnUrl = $baseUrl . "/" . $zewnSlug . "/post.php";
+
+            $stationMac = trim((string)($server['station_mac'] ?? ''));
+            if ($stationMac === '') {
+                $stationMac = $mac;
+            }
+
+            $zewnPayload = ['PASSKEY' => $stationMac];
+            foreach ($_POST as $key => $value) {
+                if ($key !== 'PASSKEY') {
+                    $zewnPayload[$key] = $value;
+                }
+            }
+
+            curl_setopt($ch, CURLOPT_URL, $zewnUrl);
+            curl_setopt($ch, CURLOPT_POST, true);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($zewnPayload));
+            curl_setopt($ch, CURLOPT_USERAGENT, 'ZEWN-ForwardHub/4.3');
         }
 
         // --- AUSFÜHRUNG MIT DEBUGGING ---
