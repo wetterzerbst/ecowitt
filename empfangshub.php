@@ -1,6 +1,6 @@
 <?php
 date_default_timezone_set('Europe/Berlin');
-// Empfangs- und Verteilerscript Version 4.4
+// Empfangs- und Verteilerscript Version 4.5
 // Wetternetzerk Zerbst (ZEWN)
 // wetter-zerbst.org | info@wetter-zerbst.org
 // ==========================================
@@ -130,6 +130,13 @@ $forward_servers = [
         "wc_wid"       => "DEINE_WEATHERCLOUD_ID", // Bitte Weathercloud ID (wid) eintragen
         "wc_key"       => "DEIN_WEATHERCLOUD_KEY", // Bitte Weathercloud Key (key) eintragen
         "min_interval" => 600 // Intervall laut API-Vorgabe (10 Minuten im Basic-Tarif)
+    ],
+    [
+        "active"       => true,
+        "type"         => "weatherstage",
+        "url"          => "https://weatherstage.com/ingest/XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX",
+        "name"         => "Weatherstage (Station)",
+        "min_interval" => 60
     ],
     [
         "active"       => false, // Auf true setzen, sobald ZEWN-Kennung und MAC eingetragen sind
@@ -443,6 +450,33 @@ if (isset($_POST["PASSKEY"]) && $_POST["PASSKEY"] == $md5hash) {
             curl_setopt($ch, CURLOPT_URL, $server['url'] . "?" . http_build_query($pwsParams));
         }
 
+        elseif ($server['type'] === 'weatherstage') {
+            $wsParams = $_POST;
+
+            if (!isset($wsParams['dateutc']) || $wsParams['dateutc'] === '') {
+                $wsParams['dateutc'] = gmdate("Y-m-d H:i:s");
+            }
+
+            // Falls 2m-Sensor vorhanden ist, Hauptwerte sauber abgleichen (optional/konsistent)
+            if (isset($_POST['temp1f']) && $_POST['temp1f'] !== '') {
+                $wsParams['tempf'] = $_POST['temp1f'];
+            }
+            if (isset($_POST['humidity1']) && $_POST['humidity1'] !== '') {
+                $wsParams['humidity'] = $_POST['humidity1'];
+            }
+
+            $postFields = http_build_query($wsParams);
+
+            curl_setopt($ch, CURLOPT_URL, $server['url']);
+            curl_setopt($ch, CURLOPT_POST, true);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, $postFields);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, [
+                'Content-Type: application/x-www-form-urlencoded',
+                'Content-Length: ' . strlen($postFields)
+            ]);
+            curl_setopt($ch, CURLOPT_USERAGENT, 'ZEWN-Weatherstage-PHP');
+        }
+            
         elseif ($server['type'] === 'weathercloud') {
             $wcParams = [
                 'wid' => $server['wc_wid'],
