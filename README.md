@@ -34,6 +34,7 @@ Die Weiterleitung kann für jeden Dienst einzeln in der Konfiguration ein- oder 
 * PWSWeather
 * SkyVex
 * WeatherCloud
+* weatherstage
 * ZEWN ( https://zewn.web.wetter-zerbst.org/anmelden.html )
 
 **Entwickelt von:** [wetter-zerbst.org](https://wetter-zerbst.org) | info@wetter-zerbst.org  
@@ -69,6 +70,7 @@ Forwarding can be individually enabled or disabled per service in the script con
 * PWSWeather
 * SkyVex
 * WaetherCloud
+* weatherstage
 * ZEWN ( https://zewn.web.wetter-zerbst.org/anmelden.html )
 
 **Developed by:** [wetter-zerbst.org](https://wetter-zerbst.org) | info@wetter-zerbst.org  
@@ -104,6 +106,7 @@ Le transfert peut être activé ou désactivé individuellement pour chaque serv
 * PWSWeather
 * SkyVex
 * WeatherCloud
+* weatherstage
 * ZEWN ( https://zewn.web.wetter-zerbst.org/anmelden.html )
 
 **Développé par:** [wetter-zerbst.org](https://wetter-zerbst.org) | info@wetter-zerbst.org  
@@ -139,6 +142,7 @@ Le transfert peut être activé ou désactivé individuellement pour chaque serv
 * PWSWeather
 * SkyVex
 * WeatherCloud
+* weatherstage
 * ZEWN ( https://zewn.web.wetter-zerbst.org/anmelden.html )
 
 **开发者:** [wetter-zerbst.org](https://wetter-zerbst.org) | info@wetter-zerbst.org  
@@ -174,6 +178,7 @@ Le transfert peut être activé ou désactivé individuellement pour chaque serv
 * PWSWeather
 * SkyVex
 * WeatherCloud
+* weatherstage
 * ZEWN ( https://zewn.web.wetter-zerbst.org/anmelden.html )
 
 **Разработчик:** [wetter-zerbst.org](https://wetter-zerbst.org) | info@wetter-zerbst.org  
