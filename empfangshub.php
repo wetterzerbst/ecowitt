@@ -43,8 +43,8 @@ $forward_servers = [
         "type"         => "wunderground",
         "url"          => "https://api.skyvex.org/weatherstation/updateweatherstation.php",
         "name"         => "Skyvex (Station)",
-        "wu_id"        => "dh4Hg8",
-        "wu_key"       => "frJLf56",
+        "wu_id"        => "HIER_SKYVEX_ID",
+        "wu_key"       => "HIER_SKYVEX_KEY",
         "min_interval" => 60
     ],
     [
@@ -139,6 +139,15 @@ $forward_servers = [
         "min_interval" => 60
     ],
     [
+        "active"       => false, // Auf true setzen, sobald UID und Passwort eingetragen sind
+        "type"         => "windguru",
+        "url"          => "http://www.windguru.cz/upload/api.php",
+        "name"         => "Windguru",
+        "wg_uid"       => "HIER_WINDGURU_UID",
+        "wg_password"  => "HIER_WINDGURU_PASSWORT",
+        "min_interval" => 60
+    ],
+    [
         "active"       => false, // Auf true setzen, sobald ZEWN-Kennung und MAC eingetragen sind
         "type"         => "zewn",
         "base_url"     => "https://zewn.web.wetter-zerbst.org/data",
@@ -154,14 +163,14 @@ if (isset($_POST["PASSKEY"]) && $_POST["PASSKEY"] == $md5hash) {
 // ==============================================
 // AB HIER NICHTS MEHR AENDERN
 // ==============================================
-   
+
     // ==========================================
     // 1.1 ZENTRALE LUFTDRUCK-KORREKTUR (EINGANG)
     // ==========================================
     if ($pressureOffsetHpa != 0) {
         // Umrechnungsfaktor: 1 hPa = 1 / 33.8639 inHg
         $offsetInHg = $pressureOffsetHpa / 33.8639;
-       
+
         if (isset($_POST['baromrelin']) && $_POST['baromrelin'] !== '') {
             $_POST['baromrelin'] = (float)$_POST['baromrelin'] + $offsetInHg;
         }
@@ -186,8 +195,8 @@ if (isset($_POST["PASSKEY"]) && $_POST["PASSKEY"] == $md5hash) {
     $targets = [
         [$base_dir, "live.csv"],
         [$base_dir . date('Y') . "/", date('Y') . ".csv"],
-        [$base_dir . date('Y') . "/" . date('m') . "/", date('Y-m') . ".csv"],
-        [$base_dir . date('Y') . "/" . date('m') . "/", date('Y-m-d') . ".csv"]
+        [$base_dir . date('Y') . "/" . date('m') . "/", date('Y') . "-" . date('m') . ".csv"],
+        [$base_dir . date('Y') . "/" . date('m') . "/", date('Y') . "-" . date('m') . "-" . date('d') . ".csv"]
     ];
     foreach ($targets as $target) {
         if (!file_exists($target[0])) { mkdir($target[0], 0777, true); chmod($target[0], 0777); }
@@ -202,7 +211,7 @@ if (isset($_POST["PASSKEY"]) && $_POST["PASSKEY"] == $md5hash) {
         }
         if (file_exists($full_path)) chmod($full_path, 0777);
     }
-   
+
     // ==========================================
     // 3. WEITERLEITUNG (FORWARDING HUB)
     // ==========================================
@@ -225,18 +234,18 @@ if (isset($_POST["PASSKEY"]) && $_POST["PASSKEY"] == $md5hash) {
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_TIMEOUT, 15);
         curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 5);
-       
+
         // --- LOGIK FORWARD-TYPEN ---
         if ($server['type'] === 'wunderground') {
             $wu_data = ["ID"=>$server['wu_id'], "PASSWORD"=>$server['wu_key'], "action"=>"updateraw", "dateutc"=>isset($_POST['dateutc']) ? $_POST['dateutc'] : gmdate("Y-m-d H:i:s")];
             foreach ($_POST as $key => $value) { if ($key != "PASSKEY") $wu_data[$key] = $value; }
-           
+
             if (isset($_POST['baromrelin'])) {
                 $wu_data['baromin'] = round((float)$_POST['baromrelin'], 2);
             }
-           
-            if (!isset($wu_data['dewptf']) && isset($wu_data['tempf']) && isset($wu_data['humidity'])) {
-                $tf = floatval($wu_data['tempf']); $rh = floatval($wu_data['humidity']);
+
+            if (!isset($wu_data['dewptf']) && isset($_POST['tempf']) && isset($_POST['humidity'])) {
+                $tf = floatval($_POST['tempf']); $rh = floatval($_POST['humidity']);
                 if ($rh > 0) {
                     $tc = ($tf - 32) * 5 / 9;
                     $a = 17.625; $b = 243.04;
@@ -247,11 +256,11 @@ if (isset($_POST["PASSKEY"]) && $_POST["PASSKEY"] == $md5hash) {
             }
             $wu_data['action'] = 'updateraw';
             $wu_data = array_filter($wu_data, function($value) { return $value !== null; });
-           
+
             curl_setopt($ch, CURLOPT_URL, $server['url'] . "?" . http_build_query($wu_data));
             curl_setopt($ch, CURLOPT_USERAGENT, 'Mozilla/5.0 PHP-WeatherStation');
         }
-       
+
         elseif ($server['type'] === 'cwop') {
             $pressureRaw = isset($_POST['baromrelin']) ? (float)$_POST['baromrelin'] * 33.8639 : 0;
             $pressureFinal = round($pressureRaw, 1);
@@ -346,7 +355,7 @@ if (isset($_POST["PASSKEY"]) && $_POST["PASSKEY"] == $md5hash) {
         elseif ($server['type'] === 'meteo_be' || $server['type'] === 'metoffice') {
             $tempF = isset($_POST['tempf']) ? (float)$_POST['tempf'] : 32.0;
             $humidity = isset($_POST['humidity']) ? (float)$_POST['humidity'] : 0.0;
-           
+
             $tempC = ($tempF - 32) * 5 / 9;
             $rh = max(1, min(100, $humidity));
             $a = 17.625; $b = 243.04;
@@ -417,7 +426,7 @@ if (isset($_POST["PASSKEY"]) && $_POST["PASSKEY"] == $md5hash) {
         elseif ($server['type'] === 'pwsweather') {
             $tempF = isset($_POST['tempf']) && $_POST['tempf'] !== '' ? (float)$_POST['tempf'] : 32.0;
             $humidity = isset($_POST['humidity']) && $_POST['humidity'] !== '' ? (float)$_POST['humidity'] : 0.0;
-           
+
             $dewPointF = null;
             if ($humidity > 0) {
                 $tempC = ($tempF - 32) * 5 / 9;
@@ -476,7 +485,32 @@ if (isset($_POST["PASSKEY"]) && $_POST["PASSKEY"] == $md5hash) {
             ]);
             curl_setopt($ch, CURLOPT_USERAGENT, 'ZEWN-Weatherstage-PHP');
         }
-            
+
+        elseif ($server['type'] === 'windguru') {
+            $salt = date("YmdHis");
+            $hash = md5($salt . $server['wg_uid'] . $server['wg_password']);
+
+            $wg_data = [
+                "uid"  => $server['wg_uid'],
+                "salt" => $salt,
+                "hash" => $hash
+            ];
+
+            $tF_val = isset($_POST['temp1f']) && $_POST['temp1f'] !== '' ? (float)$_POST['temp1f'] : (isset($_POST['tempf']) && $_POST['tempf'] !== '' ? (float)$_POST['tempf'] : null);
+            $h_val  = isset($_POST['humidity1']) && $_POST['humidity1'] !== '' ? (float)$_POST['humidity1'] : (isset($_POST['humidity']) && $_POST['humidity'] !== '' ? (float)$_POST['humidity'] : null);
+
+            if (isset($_POST['windspeedmph']) && $_POST['windspeedmph'] !== '') $wg_data['wind_avg'] = round($_POST['windspeedmph'] * 0.868976, 2);
+            if (isset($_POST['windgustmph']) && $_POST['windgustmph'] !== '') $wg_data['wind_max'] = round($_POST['windgustmph'] * 0.868976, 2);
+            if (isset($_POST['winddir']) && $_POST['winddir'] !== '') $wg_data['wind_direction'] = $_POST['winddir'];
+            if ($tF_val !== null) $wg_data['temperature'] = round(($tF_val - 32) * (5/9), 2);
+            if ($h_val !== null) $wg_data['rh'] = (int)$h_val;
+            if (isset($_POST['baromrelin']) && $_POST['baromrelin'] !== '') $wg_data['mslp'] = round($_POST['baromrelin'] * 33.8639, 2);
+            if (isset($_POST['hourlyrainin']) && $_POST['hourlyrainin'] !== '') $wg_data['precip'] = round($_POST['hourlyrainin'] * 25.4, 2);
+
+            curl_setopt($ch, CURLOPT_URL, $server['url'] . "?" . http_build_query($wg_data));
+            curl_setopt($ch, CURLOPT_HTTPGET, true);
+        }
+
         elseif ($server['type'] === 'weathercloud') {
             $wcParams = [
                 'wid' => $server['wc_wid'],
@@ -573,17 +607,17 @@ if (isset($_POST["PASSKEY"]) && $_POST["PASSKEY"] == $md5hash) {
             curl_setopt($ch, CURLOPT_URL, $zewnUrl);
             curl_setopt($ch, CURLOPT_POST, true);
             curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($zewnPayload));
-            curl_setopt($ch, CURLOPT_USERAGENT, 'ZEWN-ForwardHub/4.3');
+            curl_setopt($ch, CURLOPT_USERAGENT, 'ZEWN-ForwardHub/4.5');
         }
 
         // --- AUSFÜHRUNG MIT DEBUGGING ---
         curl_setopt($ch, CURLOPT_VERBOSE, true);
         curl_setopt($ch, CURLINFO_HEADER_OUT, true);
-       
+
         $result = curl_exec($ch);
         $error = curl_error($ch);
         $http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-       
+
         curl_close($ch);
 
         if (isset($server['min_interval'])) {
@@ -596,7 +630,7 @@ if (isset($_POST["PASSKEY"]) && $_POST["PASSKEY"] == $md5hash) {
             write_log("ANTWORT [" . $server['name'] . "] HTTP " . $http_code . " | Body: " . trim($result));
         }
     }
-   
+
     echo "Daten erfolgreich archiviert und verteilt.";
 } else {
     header('HTTP/1.0 403 Forbidden');
