@@ -597,7 +597,7 @@ if (isset($_POST["PASSKEY"]) && $_POST["PASSKEY"] == $md5hash) {
                 $stationMac = $mac;
             }
 
-            $zewnPayload = ['PASSKEY' => $stationMac];
+            $zewnPayload = ['PASSKEY' => strtoupper(md5($stationMac))];
             foreach ($_POST as $key => $value) {
                 if ($key !== 'PASSKEY') {
                     $zewnPayload[$key] = $value;
